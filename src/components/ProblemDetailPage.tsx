@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { fetchProblem } from '../api/problems';
+import { submitJudgeResult } from '../api/proxy';
 import type { Difficulty, Problem } from '../api/types';
 import { runJudge } from '../judge/runner';
 import type { JudgeResult } from '../judge/types';
@@ -26,12 +27,14 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
   const [judging, setJudging] = useState(false);
   const [result, setResult] = useState<JudgeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [submitHint, setSubmitHint] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setResult(null);
     setError(null);
+    setSubmitHint(null);
     fetchProblem(problemId).then((p) => {
       if (cancelled) return;
       setProblem(p);
@@ -48,9 +51,42 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
     setJudging(true);
     setResult(null);
     setError(null);
+    setSubmitHint(null);
+
     try {
       const r = await runJudge(code, problem.requirements);
       setResult(r);
+
+      // 乐观更新本地通过率显示
+      setProblem((prev) => {
+        if (!prev) return prev;
+        const nextTotal = prev.totalSubmissions + 1;
+        const nextAccepted = Math.round(prev.acceptance * prev.totalSubmissions) + (r.passed ? 1 : 0);
+        return {
+          ...prev,
+          totalSubmissions: nextTotal,
+          acceptance: nextAccepted / nextTotal,
+        };
+      });
+
+      // 异步上报，不阻塞 UI
+      submitJudgeResult({
+        problemId: problem.id,
+        passed: r.passed,
+        score: r.score,
+        passedCount: r.passedCount,
+        total: r.total,
+        items: r.items.map((i) => ({
+          id: i.id,
+          passed: i.passed,
+          description: i.description,
+        })),
+      })
+        .then(() => setSubmitHint('结果已计入统计'))
+        .catch((e) => {
+          console.warn('统计上报失败', e);
+          setSubmitHint('统计上报失败（不影响本地判题结果）');
+        });
     } catch (e) {
       setError(e instanceof Error ? e.message : '判题失败');
     } finally {
@@ -71,6 +107,11 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
     );
   }
 
+  const rateText =
+    problem.totalSubmissions > 0
+      ? `${(problem.acceptance * 100).toFixed(1)}%`
+      : '—';
+
   return (
     <div className="problem-page">
       <header className="problem-header">
@@ -81,7 +122,8 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
           <span className={`badge badge-${problem.difficulty}`}>{DIFF_TEXT[problem.difficulty]}</span>
         </div>
         <div className="problem-meta">
-          <span>通过率 {(problem.acceptance * 100).toFixed(1)}%</span>
+          <span>通过率 {rateText}</span>
+          <span>提交 {problem.totalSubmissions}</span>
         </div>
       </header>
 
@@ -141,6 +183,10 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
             <div className="submission-panel is-error">
               <span>{error}</span>
             </div>
+          )}
+
+          {submitHint && (
+            <div className="submission-hint">{submitHint}</div>
           )}
 
           {result && <JudgeResultPanel result={result} />}

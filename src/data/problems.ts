@@ -35,8 +35,8 @@ export const MOCK_PROBLEMS: Problem[] = [
 </body>
 </html>`,
     hint: '.hero 上设 text-align: center 能让子元素水平居中；给按钮写一个 :hover 规则并用 transition 声明过渡属性。',
-    acceptance: 0.72,
-    totalSubmissions: 1120,
+    acceptance: 0,
+    totalSubmissions: 0,
   },
   {
     id: 'P2002',
@@ -123,8 +123,8 @@ return after > before && list.textContent.includes('判题测试任务');
 </body>
 </html>`,
     hint: '给 form 监听 submit 事件，调用 event.preventDefault() 阻止默认跳转，再创建一个 li 追加到 ul。',
-    acceptance: 0.65,
-    totalSubmissions: 890,
+    acceptance: 0,
+    totalSubmissions: 0,
   },
   {
     id: 'P2003',
@@ -206,7 +206,7 @@ return after > before && list.textContent.includes('判题测试任务');
 </body>
 </html>`,
     hint: '典型的写法是 .card { transition: transform .25s ease; } 加 .card:hover { transform: translateY(-4px); }，配合 box-shadow 视觉更明显。',
-    acceptance: 0.58,
-    totalSubmissions: 640,
+    acceptance: 0,
+    totalSubmissions: 0,
   },
 ];
