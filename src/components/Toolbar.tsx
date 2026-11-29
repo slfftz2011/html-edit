@@ -1,11 +1,12 @@
-import type { ThemeName } from '../types';
+import type { ThemeName, View } from '../types';
 
 interface Props {
+  view: View;
+  onViewChange: (v: View) => void;
   onRun: () => void;
   onReset: () => void;
   onClear: () => void;
   onDownload: () => void;
-  onFullscreen: () => void;
   theme: ThemeName;
   setTheme: (t: ThemeName) => void;
 }
@@ -16,8 +17,14 @@ const THEMES: { key: ThemeName; label: string }[] = [
   { key: 'bright', label: '明亮' },
 ];
 
+const VIEWS: { key: View; label: string }[] = [
+  { key: 'editor', label: '编辑器' },
+  { key: 'examples', label: '示例' },
+  { key: 'resources', label: '资源' },
+];
+
 export function Toolbar(props: Props) {
-  const { onRun, onReset, onClear, onDownload, onFullscreen, theme, setTheme } = props;
+  const { view, onViewChange, onRun, onReset, onClear, onDownload, theme, setTheme } = props;
 
   return (
     <header className="toolbar">
@@ -26,16 +33,30 @@ export function Toolbar(props: Props) {
         <span className="brand-name">HTML Edit</span>
       </div>
 
-      <div className="toolbar-actions">
-        <button className="btn btn-primary" onClick={onRun} title="Ctrl / Cmd + Enter">
-          <span className="btn-icon" aria-hidden>▶</span>
-          运行
-        </button>
-        <button className="btn" onClick={onReset}>重置</button>
-        <button className="btn" onClick={onClear}>清空</button>
-        <button className="btn" onClick={onDownload}>下载</button>
-        <button className="btn" onClick={onFullscreen}>全屏</button>
-      </div>
+      <nav className="view-switch" aria-label="视图切换">
+        {VIEWS.map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            className={`view-btn ${view === v.key ? 'is-active' : ''}`}
+            onClick={() => onViewChange(v.key)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </nav>
+
+      {view === 'editor' && (
+        <div className="toolbar-actions">
+          <button className="btn btn-primary" onClick={onRun} title="Ctrl / Cmd + Enter">
+            <span className="btn-icon" aria-hidden>▶</span>
+            运行
+          </button>
+          <button className="btn" onClick={onReset}>重置</button>
+          <button className="btn" onClick={onClear}>清空</button>
+          <button className="btn" onClick={onDownload}>下载</button>
+        </div>
+      )}
 
       <div className="theme-switch" role="group" aria-label="切换主题">
         {THEMES.map((t) => (

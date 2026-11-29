@@ -3,35 +3,32 @@ import { CodeEditor } from './components/CodeEditor';
 import { PreviewPane } from './components/PreviewPane';
 import { Toolbar } from './components/Toolbar';
 import { StatusBar } from './components/StatusBar';
-import { ResourceSection } from './components/ResourceSection';
+import { SectionPage } from './components/SectionPage';
 import { useTheme } from './hooks/useTheme';
 import { useDraft } from './hooks/useDraft';
 import { useHotkey } from './hooks/useHotkey';
 import { INITIAL_CODE, EXAMPLES } from './data/examples';
 import { RESOURCES } from './data/resources';
+import type { View } from './types';
 
 export default function App() {
   const { theme, setTheme, monacoTheme } = useTheme();
   const { code, setCode, clearDraft } = useDraft(INITIAL_CODE);
   const [runKey, setRunKey] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<View>('editor');
+  const editorPaneRef = useRef<HTMLElement>(null);
+  const previewPaneRef = useRef<HTMLElement>(null);
 
   const run = useCallback(() => setRunKey((k) => k + 1), []);
   useHotkey({ key: 'Enter', ctrl: true }, run);
 
-  const reset = () => {
-    clearDraft();
-    setCode(INITIAL_CODE);
-  };
-
-  const clear = () => {
-    clearDraft();
-    setCode('');
-  };
+  const reset = () => { clearDraft(); setCode(INITIAL_CODE); };
+  const clear = () => { clearDraft(); setCode(''); };
 
   const loadExample = (exampleCode: string) => {
-    clearDraft();
     setCode(exampleCode);
+    setView('editor');
+    setRunKey((k) => k + 1);
   };
 
   const download = () => {
@@ -44,10 +41,9 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
-  const fullscreen = () => {
-    const el = containerRef.current;
+  const toggleFullscreen = (el: HTMLElement | null) => {
     if (!el) return;
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement === el) {
       document.exitFullscreen();
     } else {
       el.requestFullscreen();
@@ -55,30 +51,64 @@ export default function App() {
   };
 
   return (
-    <div className="app" ref={containerRef}>
+    <div className="app">
       <Toolbar
+        view={view}
+        onViewChange={setView}
         onRun={run}
         onReset={reset}
         onClear={clear}
         onDownload={download}
-        onFullscreen={fullscreen}
         theme={theme}
         setTheme={setTheme}
       />
-      <main className="workspace">
-        <section className="editor-pane">
-          <CodeEditor value={code} onChange={setCode} theme={monacoTheme} />
-        </section>
-        <section className="preview-pane">
-          <PreviewPane html={code} runKey={runKey} />
-        </section>
-      </main>
-      <StatusBar code={code} />
-      <ResourceSection
-        examples={EXAMPLES}
-        resources={RESOURCES}
-        onLoadExample={loadExample}
-      />
+
+      {view === 'editor' ? (
+        <>
+          <main className="workspace">
+            <section className="pane" ref={editorPaneRef}>
+              <div className="pane-header">
+                <span className="pane-title">HTML</span>
+                <button
+                  className="pane-btn"
+                  onClick={() => toggleFullscreen(editorPaneRef.current)}
+                  title="全屏编辑区"
+                >
+                  全屏
+                </button>
+              </div>
+              <div className="pane-body">
+                <CodeEditor value={code} onChange={setCode} theme={monacoTheme} />
+              </div>
+            </section>
+
+            <section className="pane" ref={previewPaneRef}>
+              <div className="pane-header">
+                <span className="pane-title">预览</span>
+                <button
+                  className="pane-btn"
+                  onClick={() => toggleFullscreen(previewPaneRef.current)}
+                  title="全屏预览区"
+                >
+                  全屏
+                </button>
+              </div>
+              <div className="pane-body">
+                <PreviewPane html={code} runKey={runKey} />
+              </div>
+            </section>
+          </main>
+          <StatusBar code={code} />
+        </>
+      ) : (
+        <SectionPage
+          view={view}
+          examples={EXAMPLES}
+          resources={RESOURCES}
+          onLoadExample={loadExample}
+          onBack={() => setView('editor')}
+        />
+      )}
     </div>
   );
 }
