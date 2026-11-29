@@ -1,4 +1,4 @@
-const WORKER_URL = 'https://html-edit-proxy.slfftz520.workers.dev';
+const WORKER_URL = 'https://html-edit-proxy.pages.dev';
 
 export interface StatsEntry {
   total: number;
