@@ -1,7 +1,7 @@
-import type { ExampleItem, ResourceItem, View } from '../types';
+import type { ExampleItem, ResourceItem } from '../types';
 
 interface Props {
-  view: Exclude<View, 'editor'>;
+  view: 'examples' | 'resources';
   examples: ExampleItem[];
   resources: ResourceItem[];
   onLoadExample: (code: string) => void;

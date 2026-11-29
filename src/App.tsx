@@ -4,6 +4,8 @@ import { PreviewPane } from './components/PreviewPane';
 import { Toolbar } from './components/Toolbar';
 import { StatusBar } from './components/StatusBar';
 import { SectionPage } from './components/SectionPage';
+import { ProblemsPage } from './components/ProblemsPage';
+import { ProblemDetailPage } from './components/ProblemDetailPage';
 import { useTheme } from './hooks/useTheme';
 import { useDraft } from './hooks/useDraft';
 import { useHotkey } from './hooks/useHotkey';
@@ -16,6 +18,7 @@ export default function App() {
   const { code, setCode, clearDraft } = useDraft(INITIAL_CODE);
   const [runKey, setRunKey] = useState(0);
   const [view, setView] = useState<View>('editor');
+  const [activeProblemId, setActiveProblemId] = useState<string | null>(null);
   const editorPaneRef = useRef<HTMLElement>(null);
   const previewPaneRef = useRef<HTMLElement>(null);
 
@@ -50,11 +53,16 @@ export default function App() {
     }
   };
 
+  const changeView = (v: View) => {
+    setView(v);
+    if (v !== 'problems') setActiveProblemId(null);
+  };
+
   return (
     <div className="app">
       <Toolbar
         view={view}
-        onViewChange={setView}
+        onViewChange={changeView}
         onRun={run}
         onReset={reset}
         onClear={clear}
@@ -63,44 +71,44 @@ export default function App() {
         setTheme={setTheme}
       />
 
-      {view === 'editor' ? (
-        <>
-          <main className="workspace">
-            <section className="pane" ref={editorPaneRef}>
-              <div className="pane-header">
-                <span className="pane-title">HTML</span>
-                <button
-                  className="pane-btn"
-                  onClick={() => toggleFullscreen(editorPaneRef.current)}
-                  title="全屏编辑区"
-                >
-                  全屏
-                </button>
-              </div>
-              <div className="pane-body">
-                <CodeEditor value={code} onChange={setCode} theme={monacoTheme} />
-              </div>
-            </section>
+      {view === 'editor' && (
+        <main className="workspace">
+          <section className="pane" ref={editorPaneRef}>
+            <div className="pane-header">
+              <span className="pane-title">HTML</span>
+              <button
+                className="pane-btn"
+                onClick={() => toggleFullscreen(editorPaneRef.current)}
+                title="全屏编辑区"
+              >
+                全屏
+              </button>
+            </div>
+            <div className="pane-body">
+              <CodeEditor value={code} onChange={setCode} theme={monacoTheme} />
+            </div>
+            <StatusBar code={code} />
+          </section>
 
-            <section className="pane" ref={previewPaneRef}>
-              <div className="pane-header">
-                <span className="pane-title">预览</span>
-                <button
-                  className="pane-btn"
-                  onClick={() => toggleFullscreen(previewPaneRef.current)}
-                  title="全屏预览区"
-                >
-                  全屏
-                </button>
-              </div>
-              <div className="pane-body">
-                <PreviewPane html={code} runKey={runKey} />
-              </div>
-            </section>
-          </main>
-          <StatusBar code={code} />
-        </>
-      ) : (
+          <section className="pane" ref={previewPaneRef}>
+            <div className="pane-header">
+              <span className="pane-title">预览</span>
+              <button
+                className="pane-btn"
+                onClick={() => toggleFullscreen(previewPaneRef.current)}
+                title="全屏预览区"
+              >
+                全屏
+              </button>
+            </div>
+            <div className="pane-body">
+              <PreviewPane html={code} runKey={runKey} />
+            </div>
+          </section>
+        </main>
+      )}
+
+      {(view === 'examples' || view === 'resources') && (
         <SectionPage
           view={view}
           examples={EXAMPLES}
@@ -108,6 +116,18 @@ export default function App() {
           onLoadExample={loadExample}
           onBack={() => setView('editor')}
         />
+      )}
+
+      {view === 'problems' && (
+        activeProblemId ? (
+          <ProblemDetailPage
+            problemId={activeProblemId}
+            monacoTheme={monacoTheme}
+            onBack={() => setActiveProblemId(null)}
+          />
+        ) : (
+          <ProblemsPage onSelect={setActiveProblemId} />
+        )
       )}
     </div>
   );

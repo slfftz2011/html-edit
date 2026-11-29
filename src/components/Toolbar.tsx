@@ -19,6 +19,7 @@ const THEMES: { key: ThemeName; label: string }[] = [
 
 const VIEWS: { key: View; label: string }[] = [
   { key: 'editor', label: '编辑器' },
+  { key: 'problems', label: '题库' },
   { key: 'examples', label: '示例' },
   { key: 'resources', label: '资源' },
 ];
