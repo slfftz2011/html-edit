@@ -1,37 +1,16 @@
 import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
-import { fetchProblem, submitCode } from '../api/problems';
-import type { Difficulty, Problem, SubmissionResult, SubmissionStatus } from '../api/types';
-
-const LANGUAGES = [
-  { key: 'cpp', label: 'C++' },
-  { key: 'python', label: 'Python 3' },
-  { key: 'javascript', label: 'JavaScript' },
-];
-
-const MONACO_LANG: Record<string, string> = {
-  cpp: 'cpp',
-  python: 'python',
-  javascript: 'javascript',
-};
+import { fetchProblem } from '../api/problems';
+import type { Difficulty, Problem } from '../api/types';
+import { runJudge } from '../judge/runner';
+import type { JudgeResult } from '../judge/types';
+import { JudgeResultPanel } from './JudgeResultPanel';
 
 const DIFF_TEXT: Record<Difficulty, string> = {
   beginner: '入门',
   easy: '简单',
   medium: '中等',
   hard: '困难',
-};
-
-const STATUS_TEXT: Record<SubmissionStatus, string> = {
-  pending: '等待判题',
-  judging: '判题中',
-  accepted: 'Accepted',
-  wrong_answer: 'Wrong Answer',
-  time_limit_exceeded: 'Time Limit Exceeded',
-  memory_limit_exceeded: 'Memory Limit Exceeded',
-  runtime_error: 'Runtime Error',
-  compile_error: 'Compile Error',
-  system_error: 'System Error',
 };
 
 interface Props {
@@ -43,10 +22,9 @@ interface Props {
 export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(true);
-  const [language, setLanguage] = useState('cpp');
   const [code, setCode] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [judging, setJudging] = useState(false);
+  const [result, setResult] = useState<JudgeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,32 +35,26 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
     fetchProblem(problemId).then((p) => {
       if (cancelled) return;
       setProblem(p);
-      if (p) setCode(p.templates?.[language] ?? '');
+      setCode(p?.starterCode ?? '');
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [problemId]);
 
-  const handleLanguageChange = (next: string) => {
-    setLanguage(next);
-    if (problem) setCode(problem.templates?.[next] ?? '');
-  };
-
   const handleSubmit = async () => {
-    if (!problem || submitting) return;
-    setSubmitting(true);
+    if (!problem || judging) return;
+    setJudging(true);
     setResult(null);
     setError(null);
     try {
-      const r = await submitCode({ problemId: problem.id, language, code });
+      const r = await runJudge(code, problem.requirements);
       setResult(r);
     } catch (e) {
-      setError(e instanceof Error ? e.message : '提交失败');
+      setError(e instanceof Error ? e.message : '判题失败');
     } finally {
-      setSubmitting(false);
+      setJudging(false);
     }
   };
 
@@ -109,8 +81,7 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
           <span className={`badge badge-${problem.difficulty}`}>{DIFF_TEXT[problem.difficulty]}</span>
         </div>
         <div className="problem-meta">
-          <span>时间 {problem.timeLimitMs} ms</span>
-          <span>内存 {problem.memoryLimitMb} MB</span>
+          <span>通过率 {(problem.acceptance * 100).toFixed(1)}%</span>
         </div>
       </header>
 
@@ -121,28 +92,12 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
             <div className="prose">{problem.description}</div>
           </section>
           <section>
-            <h2>输入格式</h2>
-            <div className="prose">{problem.inputFormat}</div>
-          </section>
-          <section>
-            <h2>输出格式</h2>
-            <div className="prose">{problem.outputFormat}</div>
-          </section>
-          <section>
-            <h2>样例</h2>
-            {problem.samples.map((s, i) => (
-              <div key={i} className="sample">
-                <div className="sample-block">
-                  <div className="sample-label">输入</div>
-                  <pre>{s.input}</pre>
-                </div>
-                <div className="sample-block">
-                  <div className="sample-label">输出</div>
-                  <pre>{s.output}</pre>
-                </div>
-                {s.explanation && <p className="sample-explain">{s.explanation}</p>}
-              </div>
-            ))}
+            <h2>验收标准</h2>
+            <ul className="checklist">
+              {problem.requirements.map((r) => (
+                <li key={r.id}>{r.description}</li>
+              ))}
+            </ul>
           </section>
           {problem.hint && (
             <section>
@@ -154,28 +109,20 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
 
         <section className="problem-editor">
           <div className="problem-editor-header">
-            <select
-              className="lang-select"
-              value={language}
-              onChange={(e) => handleLanguageChange(e.target.value)}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.key} value={l.key}>{l.label}</option>
-              ))}
-            </select>
+            <span className="problem-editor-label">HTML / CSS / JS</span>
             <button
               className="btn btn-primary"
               onClick={handleSubmit}
-              disabled={submitting}
+              disabled={judging}
             >
-              {submitting ? '判题中…' : '提交'}
+              {judging ? '评测中…' : '提交评测'}
             </button>
           </div>
 
           <div className="problem-editor-body">
             <Editor
               height="100%"
-              language={MONACO_LANG[language]}
+              language="html"
               theme={monacoTheme}
               value={code}
               onChange={(v) => setCode(v ?? '')}
@@ -183,26 +130,20 @@ export function ProblemDetailPage({ problemId, monacoTheme, onBack }: Props) {
                 minimap: { enabled: false },
                 fontSize: 14,
                 automaticLayout: true,
-                tabSize: 4,
+                tabSize: 2,
                 scrollBeyondLastLine: false,
                 padding: { top: 12, bottom: 12 },
               }}
             />
           </div>
 
-          {(result || error) && (
-            <div className={`submission-panel ${result ? `is-${result.status}` : 'is-error'}`}>
-              {error && <span>{error}</span>}
-              {result && (
-                <>
-                  <strong>{STATUS_TEXT[result.status]}</strong>
-                  {typeof result.timeMs === 'number' && <span>{result.timeMs} ms</span>}
-                  {typeof result.memoryKb === 'number' && <span>{result.memoryKb} KB</span>}
-                  <span>得分 {result.score}</span>
-                </>
-              )}
+          {error && (
+            <div className="submission-panel is-error">
+              <span>{error}</span>
             </div>
           )}
+
+          {result && <JudgeResultPanel result={result} />}
         </section>
       </div>
     </div>

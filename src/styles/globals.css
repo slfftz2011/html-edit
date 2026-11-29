@@ -183,3 +183,121 @@ body {
   .theme-switch { margin-left: 0; }
   .section-page-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- Checklist ---- */
+.checklist {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--fg);
+  line-height: 1.6;
+}
+.checklist li { margin-bottom: 6px; }
+.checklist li::marker { color: var(--accent); }
+
+/* ---- Judge Result ---- */
+.judge-result {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-alt);
+  flex-shrink: 0;
+  animation: fade-in 200ms ease;
+  max-height: 45%;
+  overflow-y: auto;
+}
+
+.judge-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.judge-score {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+.judge-score.is-pass { color: #059669; }
+.judge-score.is-fail { color: #dc2626; }
+
+.judge-progress {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.judge-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 400ms ease;
+}
+.judge-progress-bar.is-pass { background: #059669; }
+.judge-progress-bar.is-fail { background: #dc2626; }
+
+.judge-summary-meta {
+  font-size: 12px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.judge-items {
+  display: grid;
+  gap: 6px;
+}
+
+.judge-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.judge-item.is-pass {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+.judge-item.is-fail {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+[data-theme='dark'] .judge-item.is-pass {
+  border-color: #065f46;
+  background: #052e1f;
+}
+[data-theme='dark'] .judge-item.is-fail {
+  border-color: #7f1d1d;
+  background: #450a0a;
+}
+
+.judge-icon {
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+.judge-item.is-pass .judge-icon { color: #059669; }
+.judge-item.is-fail .judge-icon { color: #dc2626; }
+
+.judge-item-body { flex: 1; min-width: 0; }
+.judge-item-desc { color: var(--fg); }
+.judge-item-msg {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.problem-editor-label {
+  font-size: 12px;
+  color: var(--fg-muted);
+  font-family: ui-monospace, monospace;
+}

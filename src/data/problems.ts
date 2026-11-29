@@ -2,102 +2,211 @@ import type { Problem } from '../api/types';
 
 export const MOCK_PROBLEMS: Problem[] = [
   {
-    id: 'P1001',
-    title: 'A+B Problem',
+    id: 'P2001',
+    title: '个人主页',
     difficulty: 'beginner',
-    tags: ['入门', '数学'],
-    description: '输入两个整数 a 和 b，输出它们的和。\n\n这是一道经典的入门题，用于验证评测系统是否正常工作。',
-    inputFormat: '一行两个整数 a 和 b，以空格分隔。',
-    outputFormat: '一行一个整数，表示 a + b 的结果。',
-    samples: [
-      { input: '1 2', output: '3', explanation: '1 + 2 = 3' },
-      { input: '-5 8', output: '3' },
-    ],
-    hint: '数据范围：|a|, |b| ≤ 10^9。请使用 64 位整数（C++ 中为 long long）。',
-    timeLimitMs: 1000,
-    memoryLimitMb: 128,
-    acceptance: 0.85,
-    totalSubmissions: 12345,
-    templates: {
-      cpp: `#include <iostream>
-using namespace std;
+    tags: ['HTML', 'CSS', '布局'],
+    description: `实现一个简单的个人主页，包含导航栏和首屏展示区。
 
-int main() {
-    long long a, b;
-    cin >> a >> b;
-    cout << a + b << endl;
-    return 0;
-}
-`,
-      python: `a, b = map(int, input().split())
-print(a + b)
-`,
-      javascript: `const data = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);
-const [a, b] = data.map(BigInt);
-console.log((a + b).toString());
-`,
-    },
+在 <nav> 中放一组导航链接，使用 <ul>/<li> 排列；在页面主体放一个 class 为 "hero" 的首屏区块，包含大标题和一个按钮。
+
+不要引用外部 CDN 资源（判题时不联网），全部样式写在 <style> 标签里。`,
+    requirements: [
+      { type: 'structure', id: 'nav', description: '包含一个 <nav> 导航栏', selector: 'nav' },
+      { type: 'structure', id: 'nav-items', description: '导航中至少有 4 个 <li> 链接项', selector: 'nav ul li', minCount: 4 },
+      { type: 'structure', id: 'hero', description: '有 class 为 "hero" 的首屏区块', selector: '.hero' },
+      { type: 'structure', id: 'hero-title', description: '.hero 中有 <h1> 大标题', selector: '.hero h1' },
+      { type: 'structure', id: 'hero-cta', description: '.hero 中有一个按钮或链接', selector: '.hero button, .hero a' },
+      { type: 'style', id: 'hero-center', description: '.hero 内容居中（text-align: center）', selector: '.hero', property: 'text-align', expected: 'center' },
+      { type: 'css-rule', id: 'cta-transition', description: '.hero 的按钮有过渡效果（transition）', selectorText: ':hover', property: 'transition', expected: /.+/ },
+    ],
+    starterCode: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    /* 在这里补充样式 */
+  </style>
+</head>
+<body>
+  <!-- 在这里编写导航栏和 Hero 区块 -->
+
+</body>
+</html>`,
+    hint: '.hero 上设 text-align: center 能让子元素水平居中；给按钮写一个 :hover 规则并用 transition 声明过渡属性。',
+    acceptance: 0.72,
+    totalSubmissions: 1120,
   },
   {
-    id: 'P1002',
-    title: '斐波那契数列',
+    id: 'P2002',
+    title: '交互待办清单',
     difficulty: 'easy',
-    tags: ['递推', '动态规划'],
-    description: '斐波那契数列定义为：F(1) = 1, F(2) = 1, F(n) = F(n-1) + F(n-2) (n ≥ 3)。\n\n给定 n，求 F(n) 的值。',
-    inputFormat: '一行一个整数 n（1 ≤ n ≤ 90）。',
-    outputFormat: '一行一个整数，表示 F(n)。',
-    samples: [
-      { input: '10', output: '55', explanation: 'F(10) = 55' },
-      { input: '1', output: '1' },
-    ],
-    hint: 'n 最大为 90，结果会超出 32 位整数范围，C++ 请使用 long long。',
-    timeLimitMs: 1000,
-    memoryLimitMb: 128,
-    acceptance: 0.62,
-    totalSubmissions: 8765,
-    templates: {
-      cpp: `#include <iostream>
-using namespace std;
+    tags: ['JavaScript', '交互', '表单'],
+    description: `实现一个待办清单，可以输入文字并通过表单提交把新任务加到列表中。
 
-int main() {
-    int n;
-    cin >> n;
-    // TODO: 计算 F(n)
-    return 0;
+要求：
+- 表单 <form> 内包含文本输入框（有 placeholder）和提交按钮
+- 页面中有一个 <ul> 列表，提交后新任务作为 <li> 出现在列表中
+- 数据不需要持久化，刷新即清空
+
+不要使用外部库，纯原生 JavaScript 即可。`,
+    requirements: [
+      { type: 'structure', id: 'form', description: '有一个 <form> 表单', selector: 'form' },
+      {
+        type: 'structure',
+        id: 'input',
+        description: '表单内有文本输入框',
+        selector: 'form input[type="text"], form input:not([type])',
+      },
+      {
+        type: 'structure',
+        id: 'submit',
+        description: '表单内有提交按钮',
+        selector: 'form button, form input[type="submit"]',
+      },
+      { type: 'structure', id: 'list', description: '有一个 <ul> 任务列表', selector: 'ul' },
+      {
+        type: 'interaction',
+        id: 'placeholder',
+        description: '输入框有 placeholder 提示文案',
+        script: `
+const input = document.querySelector('form input[type="text"], form input:not([type])');
+return !!(input && input.placeholder && input.placeholder.trim().length > 0);
+`,
+      },
+      {
+        type: 'interaction',
+        id: 'add-todo',
+        description: '提交表单后新任务出现在 <ul> 中',
+        script: `
+const form = document.querySelector('form');
+const input = form && form.querySelector('input[type="text"], input:not([type])');
+const btn = form && form.querySelector('button, input[type="submit"]');
+const list = document.querySelector('ul');
+if (!form || !input || !btn || !list) return false;
+
+const before = list.children.length;
+input.value = '判题测试任务';
+input.dispatchEvent(new Event('input', { bubbles: true }));
+input.dispatchEvent(new Event('change', { bubbles: true }));
+
+if (typeof btn.click === 'function') btn.click();
+if (typeof form.requestSubmit === 'function') {
+  try { form.requestSubmit(); } catch (e) {}
 }
+
+await new Promise((r) => setTimeout(r, 200));
+
+const after = list.children.length;
+return after > before && list.textContent.includes('判题测试任务');
 `,
-      python: `n = int(input())
-# TODO: 计算 F(n)
-`,
-    },
+      },
+    ],
+    starterCode: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 20px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; }
+    button { padding: 8px 16px; border: none; background: #2563eb; color: #fff; border-radius: 6px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 10px 12px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <h1>待办清单</h1>
+  <!-- 在这里编写表单和列表，并在底部加 <script> 实现提交逻辑 -->
+
+</body>
+</html>`,
+    hint: '给 form 监听 submit 事件，调用 event.preventDefault() 阻止默认跳转，再创建一个 li 追加到 ul。',
+    acceptance: 0.65,
+    totalSubmissions: 890,
   },
   {
-    id: 'P1003',
-    title: '最大子段和',
+    id: 'P2003',
+    title: '悬停卡片',
     difficulty: 'medium',
-    tags: ['动态规划', '贪心'],
-    description: '给定一个长度为 n 的整数序列 a_1, a_2, ..., a_n，求其连续子段的最大和。\n\n若所有数均为负数，答案取 0。',
-    inputFormat: '第一行一个整数 n（1 ≤ n ≤ 100000）。\n第二行 n 个整数。',
-    outputFormat: '一行一个整数，表示最大子段和。',
-    samples: [
-      { input: '5\n1 -2 3 4 -1', output: '7', explanation: '子段 [3, 4] 的和最大，为 7。' },
-    ],
-    hint: '经典 Kadane 算法，时间复杂度 O(n)。',
-    timeLimitMs: 1000,
-    memoryLimitMb: 128,
-    acceptance: 0.41,
-    totalSubmissions: 5432,
-    templates: {
-      cpp: `#include <iostream>
-using namespace std;
+    tags: ['CSS', '动画', '布局'],
+    description: `实现一组横向排列的卡片，鼠标悬停时有明显的视觉反馈动画。
 
-int main() {
-    int n;
-    cin >> n;
-    // TODO: Kadane 算法
-    return 0;
-}
-`,
-    },
+要求：
+- 页面上至少 3 个 class 为 "card" 的元素
+- 每个卡片内有标题（h1~h4 任意）
+- 卡片有圆角、有内边距
+- 卡片有 transition 过渡声明
+- 卡片在 :hover 时通过 transform 或 box-shadow 产生视觉变化`,
+    requirements: [
+      {
+        type: 'structure',
+        id: 'cards',
+        description: '至少有 3 个 .card 元素',
+        selector: '.card',
+        minCount: 3,
+      },
+      {
+        type: 'structure',
+        id: 'card-title',
+        description: '每个卡片内都有标题（h1~h4）',
+        selector: '.card h1, .card h2, .card h3, .card h4',
+        minCount: 3,
+      },
+      {
+        type: 'style',
+        id: 'card-radius',
+        description: '.card 有圆角',
+        selector: '.card',
+        property: 'border-radius',
+        expected: /^(?!0(px)?$).+/,
+      },
+      {
+        type: 'style',
+        id: 'card-padding',
+        description: '.card 有内边距',
+        selector: '.card',
+        property: 'padding-top',
+        expected: /^(?!0(px)?$).+/,
+      },
+      {
+        type: 'css-rule',
+        id: 'card-transition',
+        description: '.card 声明了 transition 过渡',
+        selectorText: '.card',
+        property: 'transition',
+        expected: /.+/,
+      },
+      {
+        type: 'css-rule',
+        id: 'card-hover',
+        description: '.card 在 :hover 时有 transform 变化',
+        selectorText: '.card:hover',
+        property: 'transform',
+        expected: /.+/,
+      },
+    ],
+    starterCode: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { margin: 0; padding: 40px; font-family: system-ui, sans-serif; background: #f7f8fa; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+
+    /* 在这里补充 .card 样式：圆角、内边距、transition、:hover 的 transform */
+
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <!-- 在这里添加至少 3 个卡片，每个卡片带标题 -->
+  </div>
+</body>
+</html>`,
+    hint: '典型的写法是 .card { transition: transform .25s ease; } 加 .card:hover { transform: translateY(-4px); }，配合 box-shadow 视觉更明显。',
+    acceptance: 0.58,
+    totalSubmissions: 640,
   },
 ];
