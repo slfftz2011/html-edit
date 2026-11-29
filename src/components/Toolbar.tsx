@@ -16,22 +16,42 @@ const THEMES: { key: ThemeName; label: string }[] = [
   { key: 'bright', label: '明亮' },
 ];
 
-export function Toolbar(p: Props) {
+export function Toolbar(props: Props) {
+  const { onRun, onReset, onClear, onDownload, onFullscreen, theme, setTheme } = props;
+
   return (
-    <div className="toolbar">
-      <button onClick={p.onRun}>运行 (Ctrl+Enter)</button>
-      <button onClick={p.onReset}>重置</button>
-      <button onClick={p.onClear}>清空</button>
-      <button onClick={p.onDownload}>下载</button>
-      <button onClick={p.onFullscreen}>全屏</button>
-      <select
-        value={p.theme}
-        onChange={(e) => p.setTheme(e.target.value as ThemeName)}
-      >
+    <header className="toolbar">
+      <div className="toolbar-brand">
+        <span className="brand-mark" aria-hidden>&lt;/&gt;</span>
+        <span className="brand-name">HTML Edit</span>
+      </div>
+
+      <div className="toolbar-actions">
+        <button className="btn btn-primary" onClick={onRun} title="Ctrl / Cmd + Enter">
+          <span className="btn-icon" aria-hidden>▶</span>
+          运行
+        </button>
+        <button className="btn" onClick={onReset}>重置</button>
+        <button className="btn" onClick={onClear}>清空</button>
+        <button className="btn" onClick={onDownload}>下载</button>
+        <button className="btn" onClick={onFullscreen}>全屏</button>
+      </div>
+
+      <div className="theme-switch" role="group" aria-label="切换主题">
         {THEMES.map((t) => (
-          <option key={t.key} value={t.key}>{t.label}</option>
+          <button
+            key={t.key}
+            type="button"
+            className={`theme-dot ${theme === t.key ? 'is-active' : ''}`}
+            onClick={() => setTheme(t.key)}
+            title={t.label}
+            aria-label={t.label}
+            aria-pressed={theme === t.key}
+          >
+            <span className={`dot dot-${t.key}`} />
+          </button>
         ))}
-      </select>
-    </div>
+      </div>
+    </header>
   );
 }
