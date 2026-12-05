@@ -75,12 +75,37 @@ function runStyle(
   };
 }
 
+// 读取声明值。transition 等 shorthand 在分开写时 getPropertyValue 返回空，需要拼 longhand
+function getDeclaredValue(style: CSSStyleDeclaration, property: string): string {
+  const direct = style.getPropertyValue(property).trim();
+  if (direct) return direct;
+
+  if (property === 'transition') {
+    const prop = style.getPropertyValue('transition-property').trim();
+    const dur = style.getPropertyValue('transition-duration').trim();
+    const timing = style.getPropertyValue('transition-timing-function').trim();
+    const delay = style.getPropertyValue('transition-delay').trim();
+    const merged = [prop, dur, timing, delay].filter(Boolean).join(' ');
+    return merged;
+  }
+
+  if (property === 'animation') {
+    const name = style.getPropertyValue('animation-name').trim();
+    const dur = style.getPropertyValue('animation-duration').trim();
+    const merged = [name, dur].filter(Boolean).join(' ');
+    return merged;
+  }
+
+  return '';
+}
+
 function runCssRule(
   doc: Document,
   req: Extract<Requirement, { type: 'css-rule' }>,
 ): CheckResult {
   let found = false;
   let detail = '';
+  let sawSelector = false;
 
   for (const sheet of Array.from(doc.styleSheets)) {
     let rules: CSSRuleList;
@@ -89,11 +114,19 @@ function runCssRule(
     } catch {
       continue;
     }
+
     for (const rule of Array.from(rules)) {
-      if (!(rule instanceof CSSStyleRule)) continue;
-      if (!rule.selectorText.includes(req.selectorText)) continue;
-      const value = rule.style.getPropertyValue(req.property).trim();
-      if (!value) continue;
+      // 关键修复：不要用 rule instanceof CSSStyleRule，跨 realm 恒为 false
+      const anyRule = rule as CSSRule & { selectorText?: string; style?: CSSStyleDeclaration };
+      if (typeof anyRule.selectorText !== 'string' || !anyRule.style) continue;
+      if (!anyRule.selectorText.includes(req.selectorText)) continue;
+
+      sawSelector = true;
+      const value = getDeclaredValue(anyRule.style, req.property);
+      if (!value) {
+        detail = `找到 "${anyRule.selectorText}"，但未声明 ${req.property}`;
+        continue;
+      }
 
       const match =
         typeof req.expected === 'string'
@@ -104,7 +137,7 @@ function runCssRule(
         found = true;
         break;
       }
-      detail = `找到 "${rule.selectorText}"，但 ${req.property} 为 "${value}"`;
+      detail = `找到 "${anyRule.selectorText}"，但 ${req.property} 为 "${value}"`;
     }
     if (found) break;
   }
@@ -115,7 +148,10 @@ function runCssRule(
     passed: found,
     message: found
       ? undefined
-      : detail || `未在样式表中找到包含 "${req.selectorText}" 且设置 ${req.property} 的规则`,
+      : detail ||
+        (sawSelector
+          ? `选择器 "${req.selectorText}" 存在，但未找到声明 ${req.property} 的规则`
+          : `未在样式表中找到包含 "${req.selectorText}" 的规则`),
   };
 }
 
@@ -190,15 +226,13 @@ export async function runJudge(
   iframe.srcdoc = html;
   document.body.appendChild(iframe);
 
-  const finish = (r: JudgeResult): JudgeResult => r;
-
   try {
     await waitForLoad(iframe, IFRAME_TIMEOUT_MS);
     const doc = iframe.contentDocument;
     const win = iframe.contentWindow;
 
     if (!doc || !win) {
-      return finish({
+      return {
         passed: false,
         score: 0,
         total: requirements.length,
@@ -208,11 +242,11 @@ export async function runJudge(
             id: 'load',
             description: '页面加载',
             passed: false,
-            message: '无法访问 iframe 内容（浏览器可能拦截了访问）',
+            message: '无法访问 iframe 内容',
           },
         ],
         durationMs: Math.round(performance.now() - start),
-      });
+      };
     }
 
     const items: CheckResult[] = [];
@@ -223,16 +257,16 @@ export async function runJudge(
     const passedCount = items.filter((i) => i.passed).length;
     const total = items.length;
 
-    return finish({
+    return {
       passed: passedCount === total,
       score: total === 0 ? 100 : Math.round((passedCount / total) * 100),
       total,
       passedCount,
       items,
       durationMs: Math.round(performance.now() - start),
-    });
+    };
   } catch (e) {
-    return finish({
+    return {
       passed: false,
       score: 0,
       total: requirements.length,
@@ -246,7 +280,7 @@ export async function runJudge(
         },
       ],
       durationMs: Math.round(performance.now() - start),
-    });
+    };
   } finally {
     iframe.remove();
   }

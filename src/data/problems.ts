@@ -18,8 +18,7 @@ export const MOCK_PROBLEMS: Problem[] = [
       { type: 'structure', id: 'hero-title', description: '.hero 中有 <h1> 大标题', selector: '.hero h1' },
       { type: 'structure', id: 'hero-cta', description: '.hero 中有一个按钮或链接', selector: '.hero button, .hero a' },
       { type: 'style', id: 'hero-center', description: '.hero 内容居中（text-align: center）', selector: '.hero', property: 'text-align', expected: 'center' },
-      { type: 'css-rule', id: 'cta-transition', description: '.hero 的按钮有过渡效果（transition）', selectorText: ':hover', property: 'transition', expected: /.+/ },
-    ],
+      { type: 'css-rule', id: 'cta-transition', description: '按钮声明了 transition 过渡', selectorText: 'button', property: 'transition', expected: /.+/ },    ],
     starterCode: `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
