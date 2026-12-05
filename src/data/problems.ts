@@ -11,14 +11,22 @@ export const MOCK_PROBLEMS: Problem[] = [
 在 <nav> 中放一组导航链接，使用 <ul>/<li> 排列；在页面主体放一个 class 为 "hero" 的首屏区块，包含大标题和一个按钮。
 
 不要引用外部 CDN 资源（判题时不联网），全部样式写在 <style> 标签里。`,
-    requirements: [
-      { type: 'structure', id: 'nav', description: '包含一个 <nav> 导航栏', selector: 'nav' },
-      { type: 'structure', id: 'nav-items', description: '导航中至少有 4 个 <li> 链接项', selector: 'nav ul li', minCount: 4 },
-      { type: 'structure', id: 'hero', description: '有 class 为 "hero" 的首屏区块', selector: '.hero' },
-      { type: 'structure', id: 'hero-title', description: '.hero 中有 <h1> 大标题', selector: '.hero h1' },
-      { type: 'structure', id: 'hero-cta', description: '.hero 中有一个按钮或链接', selector: '.hero button, .hero a' },
-      { type: 'style', id: 'hero-center', description: '.hero 内容居中（text-align: center）', selector: '.hero', property: 'text-align', expected: 'center' },
-      { type: 'css-rule', id: 'cta-transition', description: '按钮声明了 transition 过渡', selectorText: 'button', property: 'transition', expected: /.+/ },    ],
+requirements: [
+  { type: 'structure', id: 'nav', description: '包含一个 <nav> 导航栏', selector: 'nav' },
+  { type: 'structure', id: 'nav-items', description: '导航中至少有 4 个 <li> 链接项', selector: 'nav ul li', minCount: 4 },
+  { type: 'structure', id: 'hero', description: '有 class 为 "hero" 的首屏区块', selector: '.hero' },
+  { type: 'structure', id: 'hero-title', description: '.hero 中有 <h1> 大标题', selector: '.hero h1' },
+  { type: 'structure', id: 'hero-cta', description: '.hero 中有一个按钮或链接', selector: '.hero button, .hero a' },
+  { type: 'style', id: 'hero-center', description: '.hero 内容居中（text-align: center）', selector: '.hero', property: 'text-align', expected: 'center' },
+  {
+    type: 'style',
+    id: 'cta-transition',
+    description: '按钮声明了 transition 过渡',
+    selector: '.hero button, .hero a',
+    property: 'transition',
+    expected: /\d*\.\d+m?s|\d*[1-9]\d*m?s/,
+  },
+],
     starterCode: `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
