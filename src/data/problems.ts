@@ -14,11 +14,42 @@ export const MOCK_PROBLEMS: Problem[] = [
 - 包含 <head> 标签，且必须有 <meta charset="UTF-8"> 和不为空的 <title>
 - 包含 <body> 标签（里面暂时留空即可）`,
     requirements: [
-      { type: 'structure', id: 'doctype', description: '文档第一行包含 DOCTYPE 声明', selector: 'html:first-child' /* 或者通过正则匹配源码，这里用内置结构判断 */ },
-      { type: 'structure', id: 'html-lang', description: 'html 标签设置了 lang="zh-CN"', selector: 'html[lang="zh-CN"]' },
-      { type: 'structure', id: 'meta-charset', description: 'head 中包含 charset="UTF-8" 的 meta 标签', selector: 'head meta[charset="UTF-8"]' },
-      { type: 'structure', id: 'title', description: 'head 中包含非空的 title 标签', selector: 'head title' },
-      { type: 'structure', id: 'body', description: '包含 <body> 标签', selector: 'body' },
+      {
+        type: 'interaction',
+        id: 'doctype',
+        description: '包含 <!DOCTYPE html> 声明',
+        script: `
+          // document.doctype 会返回 DOCTYPE 节点信息
+          return document.doctype !== null && document.doctype.name.toLowerCase() === 'html';
+        `
+      },
+      { 
+        type: 'structure', 
+        id: 'html-lang', 
+        description: 'html 标签设置了 lang="zh-CN"', 
+        selector: 'html[lang="zh-CN"]' 
+      },
+      { 
+        type: 'structure', 
+        id: 'meta-charset', 
+        description: 'head 中包含 charset="UTF-8" 的 meta 标签', 
+        selector: 'head meta[charset="UTF-8"]' 
+      },
+      {
+        type: 'interaction',
+        id: 'title-not-empty',
+        description: 'head 中包含非空的 title 标签',
+        script: `
+          const title = document.querySelector('head title');
+          return !!(title && title.textContent && title.textContent.trim().length > 0);
+        `
+      },
+      { 
+        type: 'structure', 
+        id: 'body', 
+        description: '包含 <body> 标签', 
+        selector: 'body' 
+      },
     ],
     starterCode: `<!-- 请在此处从 <!DOCTYPE html> 开始，敲出完整的标准网页骨架 -->\n\n\n`,
     hint: '在 VS Code 中输入英文感叹号 ! 然后按 Tab 键，可以一键生成标准骨架；记得把 html 的 lang="en" 改为 lang="zh-CN"，并修改 title 标签里的内容。',
