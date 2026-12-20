@@ -57,6 +57,116 @@ export const MOCK_PROBLEMS: Problem[] = [
     totalSubmissions: 0,
   },
   {
+    id: 'P1002',
+    title: '标题、段落与文本标签',
+    difficulty: 'beginner',
+    tags: ['HTML', '基础', '文本'],
+    description: `用本节学的标签，写一篇结构清晰的短文介绍自己。
+
+要求：
+- 有且只有一个 <h1> 作为主标题
+- 至少两个 <h2> 小节标题，标题按层级使用，不要跳级
+- 至少两个 <p> 段落作为正文
+- 至少用一次 <strong> 表示重要内容，一次 <em> 表示语气强调
+- 用 <blockquote> 引用一句话，引用内容用 <p> 包起来
+- 用 <br> 写一行地址（每行都不能合并），用 <hr> 分隔结尾`,
+    requirements: [
+      {
+        type: 'structure',
+        id: 'h1',
+        description: '有且只有一个 <h1> 主标题',
+        selector: 'h1',
+        count: 1,
+      },
+      {
+        type: 'structure',
+        id: 'h2',
+        description: '至少两个 <h2> 小节标题',
+        selector: 'h2',
+        minCount: 2,
+      },
+      {
+        type: 'structure',
+        id: 'paragraph',
+        description: '至少两个 <p> 段落',
+        selector: 'p',
+        minCount: 2,
+      },
+      {
+        type: 'structure',
+        id: 'strong',
+        description: '至少用一次 <strong> 强调重要内容',
+        selector: 'strong',
+        minCount: 1,
+      },
+      {
+        type: 'structure',
+        id: 'em',
+        description: '至少用一次 <em> 表示语气强调',
+        selector: 'em',
+        minCount: 1,
+      },
+      {
+        type: 'structure',
+        id: 'blockquote',
+        description: '用 <blockquote> 引用一句话',
+        selector: 'blockquote',
+        minCount: 1,
+      },
+      {
+        type: 'structure',
+        id: 'blockquote-p',
+        description: '引用内容用 <p> 包起来',
+        selector: 'blockquote p',
+        minCount: 1,
+      },
+      {
+        type: 'structure',
+        id: 'br',
+        description: '用 <br> 写换行（如地址）',
+        selector: 'br',
+        minCount: 1,
+      },
+      {
+        type: 'structure',
+        id: 'hr',
+        description: '用 <hr> 分隔结尾',
+        selector: 'hr',
+        minCount: 1,
+      },
+      {
+        type: 'interaction',
+        id: 'text-not-empty',
+        description: '<strong> 和 <em> 里都包含了文字',
+        script: `
+          const strongs = document.querySelectorAll('strong');
+          const ems = document.querySelectorAll('em');
+          const hasText = (els) => Array.from(els).some(
+            (el) => el.textContent && el.textContent.trim().length > 0
+          );
+          return hasText(strongs) && hasText(ems);
+        `,
+      },
+    ],
+    starterCode: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>关于我</title>
+</head>
+<body>
+  <!-- 在这里用本节学的标签写一篇介绍自己的短文：
+       一个 <h1> 主标题、至少两个 <h2> 小节、若干 <p> 段落，
+       用 <strong> 和 <em> 强调重点，用 <blockquote> 引用一句话（里面用 <p> 包裹），
+       用 <br> 写一行地址，最后用 <hr> 分隔结尾。 -->
+
+</body>
+</html>`,
+    hint: '标签只管「是什么」，别纠结长什么样——字号、颜色是后面 CSS 的事。忘了标签怎么写就回词典区翻一眼；标题按 h1 → h2 的层级走，不要跳级。',
+    acceptance: 0,
+    totalSubmissions: 0,
+  },
+  {
     id: 'P2001',
     title: '个人主页',
     difficulty: 'beginner',
